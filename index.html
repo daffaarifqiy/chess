@@ -1,0 +1,257 @@
+<!-- loading.html | satu folder dengan bg-catur.jpg dan beranda.html -->
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0b">
+<link rel="preload" as="image" href="bg-catur.jpg">
+<title>Chess Xdfaaa</title>
+<style>
+    * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html, body { height:100%; overflow:hidden; }
+  body {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    background:#0a0a0b; color:#fff; transition:opacity .65s ease;
+  }
+  body.keluar { opacity:0; }
+
+  /* ===== Foto latar, sama kayak sebelumnya ===== */
+  .bg-img {
+    position:fixed; inset:0; width:100%; height:100%;
+    object-fit:cover; object-position:center bottom;
+    animation:zoomPelan 12s ease-out forwards;
+  }
+  @keyframes zoomPelan { from { transform:scale(1); } to { transform:scale(1.07); } }
+  .scrim {
+    position:fixed; inset:0; pointer-events:none;
+    background:linear-gradient(180deg, rgba(0,0,0,.55), transparent 34%, transparent 56%, rgba(0,0,0,.82));
+  }
+  .gelap { position:fixed; inset:0; background:#000; opacity:0; pointer-events:none; transition:opacity .9s ease; }
+  body[data-stage="2"] .gelap { opacity:.42; }
+
+  /* ===== Tahap loading ===== */
+  .stage {
+    position:fixed; inset:0; z-index:2;
+    display:flex; flex-direction:column; align-items:center; text-align:center;
+    padding:11vh 20px 158px;
+    opacity:0; transform:translateY(16px) scale(.985); pointer-events:none;
+    transition:opacity .9s cubic-bezier(.22,1,.36,1), transform .9s cubic-bezier(.22,1,.36,1);
+  }
+  .stage.active { opacity:1; transform:translateY(0) scale(1); }
+  #stage2 { justify-content:center; padding-top:16px; }
+
+  .sambutan { font-size:12px; letter-spacing:.42em; text-indent:.42em; color:#e6c877; font-weight:600; text-shadow:0 2px 12px rgba(0,0,0,.8); }
+  .di { font-family:Georgia, serif; font-style:italic; color:rgba(255,255,255,.78); margin:10px 0 14px; font-size:16px; text-shadow:0 2px 12px rgba(0,0,0,.8); }
+  h1 { font-family:Georgia, "Times New Roman", serif; line-height:1.04; font-weight:700; }
+  h1 .chess {
+    display:block; font-size:clamp(21px,6vw,30px); letter-spacing:.55em; text-indent:.55em;
+    color:#fff8e7; text-shadow:0 3px 16px rgba(0,0,0,.85);
+  }
+  h1 .xdfaaa {
+    display:block; font-size:clamp(52px,15vw,86px); letter-spacing:.06em;
+    background:linear-gradient(180deg,#fff8e7,#e9cf8a 55%,#b98c2e);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    filter:drop-shadow(0 6px 18px rgba(0,0,0,.65));
+  }
+  .garis { width:76px; height:1px; margin-top:22px; background:linear-gradient(90deg,transparent,#d4af37,transparent); }
+  #stage3 h1 .xdfaaa { font-size:clamp(40px,11.5vw,62px); }
+
+  /* ===== Kartu info pembuat ===== */
+  .glyphs { font-size:clamp(24px,7vw,34px); letter-spacing:.14em; margin-bottom:16px; color:rgba(230,200,119,.4); text-shadow:0 3px 14px rgba(0,0,0,.85); }
+  .glyphs span { display:inline-block; animation:nyala 1.7s ease-in-out infinite alternate; }
+  .glyphs span:nth-child(2){animation-delay:.12s} .glyphs span:nth-child(3){animation-delay:.24s}
+  .glyphs span:nth-child(4){animation-delay:.36s} .glyphs span:nth-child(5){animation-delay:.48s}
+  .glyphs span:nth-child(6){animation-delay:.6s}  .glyphs span:nth-child(7){animation-delay:.72s}
+  .glyphs span:nth-child(8){animation-delay:.84s}
+  @keyframes nyala { to { color:#f3d27a; text-shadow:0 0 16px rgba(243,210,122,.8); transform:translateY(-3px); } }
+
+  .kartu {
+    width:min(88vw,382px); text-align:left; overflow:hidden; position:relative;
+    background:rgba(12,12,14,.76); border:1px solid rgba(212,175,55,.48);
+    border-radius:20px; padding:24px 22px 12px;
+    backdrop-filter:blur(14px); -webkit-backdrop-filter:blur(14px);
+    box-shadow:0 24px 50px rgba(0,0,0,.6);
+  }
+  .kartu::before {
+    content:""; position:absolute; top:0; left:0; right:0; height:10px;
+    background:repeating-conic-gradient(#e8dcc0 0 25%, #171717 0 50%) 0 0/20px 20px; opacity:.85;
+  }
+  .kartu .label-atas { text-align:center; font-size:10px; letter-spacing:.4em; text-indent:.4em; color:#e6c877; font-weight:700; }
+  .kartu .nama {
+    text-align:center; font-family:Georgia, serif; font-weight:700;
+    font-size:clamp(23px,6.4vw,30px); line-height:1.2; margin:9px 0 8px; color:#fff8e7;
+  }
+  .kontak { padding:11px 2px; border-top:1px solid rgba(255,255,255,.1); }
+  .kontak small { display:block; font-size:9.5px; letter-spacing:.32em; color:#e6c877; font-weight:700; text-transform:uppercase; }
+  .kontak b { display:block; margin-top:3px; font-size:15.5px; font-weight:600; word-break:break-all; }
+
+  /* ===== Progress ===== */
+  .progress-wrap {
+    position:fixed; z-index:3; left:50%; transform:translateX(-50%);
+    bottom:calc(30px + env(safe-area-inset-bottom));
+    width:min(86vw,424px); text-shadow:0 2px 10px rgba(0,0,0,.9);
+  }
+  .bar { position:relative; height:4px; border-radius:99px; background:rgba(255,255,255,.22); box-shadow:0 2px 10px rgba(0,0,0,.6); }
+  .fill {
+    position:absolute; inset:0 auto 0 0; width:0%; border-radius:99px; overflow:hidden;
+    background:linear-gradient(90deg,#b98c2e,#f3d27a,#fff0c2);
+    box-shadow:0 0 14px rgba(243,210,122,.7);
+  }
+  .fill::after {
+    content:""; position:absolute; inset:0;
+    background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);
+    animation:kilau 1.6s linear infinite;
+  }
+  @keyframes kilau { from { transform:translateX(-100%);} to { transform:translateX(100%);} }
+  .pion {
+    position:absolute; top:0; left:0%; transform:translate(-50%,-88%);
+    font-size:19px; color:#f3d27a; text-shadow:0 0 12px rgba(243,210,122,.85), 0 2px 8px rgba(0,0,0,.8); line-height:1;
+  }
+  .meta { display:flex; justify-content:space-between; align-items:baseline; gap:14px; margin-top:13px; }
+  #status { font-size:12.5px; color:rgba(255,255,255,.92); text-align:left; }
+  #status.ganti { animation:muncul .45s ease; }
+  @keyframes muncul { from { opacity:0; transform:translateY(4px);} }
+  #persen { font-size:13px; font-weight:700; color:#f3d27a; font-variant-numeric:tabular-nums; }
+  #tip { margin-top:7px; font-size:11px; color:rgba(255,255,255,.66); text-align:center; transition:opacity .35s ease; min-height:14px; }
+
+  /* ===== Notif kecil ===== */
+  #toast {
+    position:fixed; z-index:5; top:calc(16px + env(safe-area-inset-top)); left:50%;
+    transform:translate(-50%,-14px) scale(.95); opacity:0; pointer-events:none;
+    font-size:11px; font-weight:600; padding:7px 13px; border-radius:99px;
+    background:rgba(16,16,18,.8); border:1px solid rgba(212,175,55,.5); color:#fff3d6;
+    backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    transition:all .55s cubic-bezier(.22,1,.36,1);
+  }
+  #toast.show { opacity:1; transform:translate(-50%,0) scale(1); }
+</style>
+</head>
+<body data-stage="1">
+
+  <img class="bg-img" src="bg-catur.jpg" alt="">
+  <div class="scrim"></div>
+  <div class="gelap"></div>
+
+  <!-- Tahap 1: Selamat datang -->
+  <section class="stage active" id="stage1">
+    <p class="sambutan">SELAMAT DATANG</p>
+    <p class="di">di</p>
+    <h1><span class="chess">CHESS</span><span class="xdfaaa">XDFAAA</span></h1>
+    <div class="garis"></div>
+  </section>
+
+  <!-- Tahap 2: Info pembuat -->
+  <section class="stage" id="stage2">
+    <div class="glyphs" aria-hidden="true"><span>♜</span><span>♞</span><span>♝</span><span>♛</span><span>♚</span><span>♝</span><span>♞</span><span>♜</span></div>
+    <div class="kartu">
+      <p class="label-atas">DIBUAT OLEH</p>
+      <p class="nama">Athailla Daffa Arifqiy</p>
+      <div class="kontak"><small>Instagram</small><b>@zyenn_faaa</b></div>
+      <div class="kontak"><small>Gmail</small><b>daffaathailla62@gmail.com</b></div>
+      <div class="kontak"><small>WhatsApp</small><b>0882001511868</b></div>
+    </div>
+  </section>
+
+  <!-- Tahap 3: Loading akhir -->
+  <section class="stage" id="stage3">
+    <h1><span class="chess">CHESS</span><span class="xdfaaa">XDFAAA</span></h1>
+    <div class="garis"></div>
+  </section>
+
+  <div class="progress-wrap">
+    <div class="bar">
+      <div class="fill" id="fill"></div>
+      <div class="pion" id="pion">♟</div>
+    </div>
+    <div class="meta">
+      <span id="status">Memuat permainan...</span>
+      <span id="persen">0%</span>
+    </div>
+    <p id="tip">Tips: kuasai petak tengah sejak awal permainan.</p>
+  </div>
+
+  <div id="toast">♟ Siap main</div>
+
+<script>
+  const DURASI = 10000; // total loading 10 detik, santai
+
+  const stages   = document.querySelectorAll('.stage');
+  const fill     = document.getElementById('fill');
+  const pion     = document.getElementById('pion');
+  const statusEl = document.getElementById('status');
+  const persenEl = document.getElementById('persen');
+  const tipEl    = document.getElementById('tip');
+  const toast    = document.getElementById('toast');
+
+  const tips = [
+    'Tips: kuasai petak tengah sejak awal permainan.',
+    'Tips: kembangkan kuda dan gajah sebelum menyerang.',
+    'Tips: jaga rajamu, rokade lebih awal itu aman.',
+    'Tips: jangan asal tukar bidak kalau posisimu lagi unggul.'
+  ];
+  let tipIndex = 0;
+  const tipTimer = setInterval(() => {
+    tipEl.style.opacity = '0';
+    setTimeout(() => {
+      tipIndex = (tipIndex + 1) % tips.length;
+      tipEl.textContent = tips[tipIndex];
+      tipEl.style.opacity = '1';
+    }, 350);
+  }, 3200);
+
+  let stageNow = 1, statusNow = '', finished = false, start = null;
+
+  function setStage(n) {
+    if (n === stageNow) return;
+    stageNow = n;
+    document.body.dataset.stage = n;
+    stages.forEach((el, i) => el.classList.toggle('active', i === n - 1));
+  }
+
+  function setStatus(text) {
+    if (text === statusNow) return;
+    statusNow = text;
+    statusEl.textContent = text;
+    statusEl.classList.remove('ganti');
+    void statusEl.offsetWidth;
+    statusEl.classList.add('ganti');
+  }
+
+  function selesai() {
+    if (finished) return;
+    finished = true;
+    clearInterval(tipTimer);
+    setStatus('Selesai');
+    toast.classList.add('show');
+    setTimeout(() => document.body.classList.add('keluar'), 750);
+    setTimeout(() => window.location.replace('beranda.html'), 1450);
+  }
+
+  function tick(now) {
+    if (!start) start = now;
+    const p = Math.min((now - start) / DURASI, 1);
+    const e = p * p * (3 - 2 * p);
+
+    fill.style.width = (e * 100) + '%';
+    pion.style.left  = (e * 100) + '%';
+    persenEl.textContent = Math.round(e * 100) + '%';
+
+    setStage(p < 0.35 ? 1 : p < 0.75 ? 2 : 3);
+    setStatus(
+      p < 0.35 ? 'Memuat permainan...' :
+      p < 0.75 ? 'Memuat info pembuat...' :
+      p < 0.82 ? 'Menyiapkan papan...' :
+      p < 0.89 ? 'Menyusun bidak klasik...' :
+      p < 0.96 ? 'Mengatur giliran & waktu berpikir...' :
+                 'Hampir siap...'
+    );
+
+    if (p < 1) requestAnimationFrame(tick);
+    else selesai();
+  }
+
+  requestAnimationFrame(tick);
+</script>
+</body>
+</html>
